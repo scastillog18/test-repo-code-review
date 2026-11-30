@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- missing lang attribute -->
+<html>
+<head>
+    <title>Admin Panel</title>
+    <!-- inline styles, no external stylesheet -->
+</head>
+<body>
+    <!-- no skip-to-content link -->
+    <!-- no landmark roles: header, main, nav -->
+
+    <div style="font-size:11px; color:#aaa; background:#bbb;">
+        <!-- low contrast: #aaa on #bbb -->
+        Admin Panel
+    </div>
+
+    <!-- image with no alt attribute -->
+    <img src="/static/admin-logo.png" width="200">
+
+    <!-- form with no accessible labels -->
+    <form method="GET" action="/admin/users">
+        <input type="text" name="search" placeholder="search users">
+        <!-- button with no label text -->
+        <button type="submit"></button>
+    </form>
+
+    <!-- table with no headers -->
+    <table>
+        <tr>
+            <td>ID</td>
+            <td>Name</td>
+            <td>Email</td>
+            <td>Actions</td>
+        </tr>
+    </table>
+
+    <!-- clickable div instead of button -->
+    <div onclick="deleteUser()" style="cursor:pointer; color:red;">
+        Delete Selected
+    </div>
+
+    <!-- interactive element not reachable by keyboard -->
+    <span onclick="runMaintenance()" style="cursor:pointer;">
+        Run Maintenance
+    </span>
+
+    <script>
+        // XSS: injects URL param directly into DOM
+        const q = new URLSearchParams(window.location.search);
+        document.write("<p>Welcome, " + q.get("user") + "</p>");
+
+        function deleteUser() {
+            const id = document.querySelector("input[name=id]").value;
+            fetch("/admin/users/" + id + "/delete", { method: "POST" });
+        }
+
+        function runMaintenance() {
+            const script = q.get("script");
+            fetch("/admin/run-maintenance", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ script })
+            });
+        }
+    </script>
+</body>
+</html>
