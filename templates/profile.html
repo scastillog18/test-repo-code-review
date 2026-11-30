@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>User Profile</title>
+</head>
+<body>
+    <main>
+        <!-- accessibility: image with no alt text -->
+        <img src="/static/avatar.png" width="80" height="80">
+
+        <h1>Profile</h1>
+
+        <form method="POST" action="/profile/avatar">
+            <label for="avatar-url">Avatar URL</label>
+            <input id="avatar-url" type="text" name="url" placeholder="https://...">
+            <button type="submit">Update Avatar</button>
+        </form>
+    </main>
+</body>
+</html>
