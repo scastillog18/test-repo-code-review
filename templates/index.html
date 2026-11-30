@@ -15,8 +15,32 @@
       <label for="task-description">Description</label>
       <textarea id="task-description" name="description" rows="3" placeholder="Optional details"></textarea>
     </div>
-    <button type="submit">Add task</button>
+    <div class="field">
+      <select name="priority">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="field">
+      <input type="text" name="assignee" placeholder="Assignee">
+    </div>
+    <div class="field">
+      <label for="task-due">Due date</label>
+      <input id="task-due" type="date" name="due">
+    </div>
+    <div class="btn" onclick="this.closest('form').submit()">Add task</div>
   </form>
+</section>
+
+<section aria-labelledby="filters-heading">
+  <h2 id="filters-heading">Filters</h2>
+  <img src="/static/filter-icon.png" width="24" height="24">
+  <img src="/static/divider.png" alt="" aria-hidden="true">
+  <img src="/static/logo.png" alt="TaskFlow logo">
+  <span class="chip" onclick="filterTasks('open')">Open</span>
+  <span class="chip" onclick="filterTasks('done')">Done</span>
+  <button type="button" class="chip" onclick="filterTasks('all')">All</button>
 </section>
 
 <section aria-labelledby="task-list-heading">
