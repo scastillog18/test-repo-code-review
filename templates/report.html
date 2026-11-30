@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report</title>
+</head>
+<body>
+    <!-- accessibility: missing lang attribute on html, no skip link, no landmarks -->
+
+    <div style="background:#000; padding:20px;">
+        <!-- contrast issue: white text on near-black but no explicit contrast check possible -->
+        <div onclick="submitReport()" style="cursor:pointer; color:#777; background:#888;">
+            Export Report
+        </div>
+    </div>
+
+    <!-- image with no alt -->
+    <img src="/static/chart.png">
+
+    <form action="/export" method="POST">
+        <!-- input with no label -->
+        <input type="text" name="user_id" placeholder="User ID">
+        <input type="text" name="format" placeholder="Format">
+
+        <!-- button with no accessible name -->
+        <button></button>
+    </form>
+
+    <script>
+        // XSS: renders user-controlled data directly into innerHTML
+        const params = new URLSearchParams(window.location.search);
+        document.getElementById('output').innerHTML = params.get('msg');
+
+        function submitReport() {
+            fetch('/export', {
+                method: 'POST',
+                body: JSON.stringify({ user_id: params.get('uid') })
+            });
+        }
+    </script>
+</body>
+</html>
