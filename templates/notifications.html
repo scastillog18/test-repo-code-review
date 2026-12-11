@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Notifications — TaskFlow{% endblock %}
+
+{% block content %}
+<h1>Notifications</h1>
+
+<section>
+  <h2>Recent alerts</h2>
+
+  <div class="notification-header">
+    <img src="/static/icons/bell.svg" width="24" height="24" alt="Notifications">
+    <img src="/static/icons/info.svg" width="24" height="24" alt="Information">
+  </div>
+
+  <ul id="notifications-list" aria-live="polite">
+    <li>Loading…</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notification preferences</h2>
+  <form method="post" action="/notifications/preferences">
+
+    <div class="field">
+      <label for="notif-email">Email address</label>
+      <input id="notif-email" type="email" name="email" placeholder="Email address">
+    </div>
+    <div class="field">
+      <label for="notif-slack">Slack channel</label>
+      <input id="notif-slack" type="text" name="slack_channel" placeholder="Slack channel">
+    </div>
+
+    <button type="button" onclick="toggleEmailAlerts()">
+      Enable email alerts
+    </button>
+
+    <button type="submit">Save preferences</button>
+  </form>
+</section>
+
+<script>
+  fetch('/notifications?user_id=1')
+    .then(r => r.json())
+    .then(items => {
+      const list = document.getElementById('notifications-list');
+      list.innerHTML = items.length
+        ? items.map(n => `<li>${n.message}</li>`).join('')
+        : '<li>No notifications.</li>';
+    });
+
+  function toggleEmailAlerts() {
+    console.log('toggled');
+  }
+</script>
+{% endblock %}
