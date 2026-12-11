@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Notifications — TaskFlow{% endblock %}
+
+{% block content %}
+<h1>Notifications</h1>
+
+<section>
+  <h2>Recent alerts</h2>
+
+  <!-- CE-A11Y-001 (WCAG 1.1.1): informational icon images lack alt attributes;
+       screen readers cannot convey what the icon represents -->
+  <div class="notification-header">
+    <img src="/static/icons/bell.svg" width="24" height="24">
+    <img src="/static/icons/info.svg" width="24" height="24">
+  </div>
+
+  <ul id="notifications-list" aria-live="polite">
+    <li>Loading…</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notification preferences</h2>
+  <form method="post" action="/notifications/preferences">
+
+    <!-- CE-A11Y-001 (WCAG 1.3.1 / 3.3.2): inputs have no associated <label>,
+         aria-label or aria-labelledby — blind and low-vision users cannot
+         identify what each field controls -->
+    <div class="field">
+      <input type="email" name="email" placeholder="Email address">
+    </div>
+    <div class="field">
+      <input type="text" name="slack_channel" placeholder="Slack channel">
+    </div>
+
+    <!-- CE-A11Y-001 (WCAG 2.1.1 / 4.1.2): interactive <div> with onclick has
+         no role="button", tabIndex or keyboard event handler; inaccessible to
+         keyboard-only users and screen readers -->
+    <div class="toggle-btn" onclick="toggleEmailAlerts()">
+      Enable email alerts
+    </div>
+
+    <button type="submit">Save preferences</button>
+  </form>
+</section>
+
+<script>
+  fetch('/notifications?user_id=1')
+    .then(r => r.json())
+    .then(items => {
+      const list = document.getElementById('notifications-list');
+      list.innerHTML = items.length
+        ? items.map(n => `<li>${n.message}</li>`).join('')
+        : '<li>No notifications.</li>';
+    });
+
+  function toggleEmailAlerts() {
+    console.log('toggled');
+  }
+</script>
+{% endblock %}

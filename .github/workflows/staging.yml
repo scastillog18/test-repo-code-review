@@ -1,0 +1,32 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - feature/**
+
+# CE-CICD-001: write-all grants every job in this workflow write access to all
+# repository scopes, violating the principle of least privilege.
+permissions: write-all
+
+jobs:
+  staging-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # CE-CICD-002: third-party action pinned to a mutable version tag (@v4)
+      # instead of an immutable 40-character commit SHA — a compromised tag
+      # would execute arbitrary code with write-all permissions.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest -q
+
+      - name: Deploy to staging
+        run: echo "Deploying ${{ github.sha }} to staging..."
