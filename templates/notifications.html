@@ -7,11 +7,9 @@
 <section>
   <h2>Recent alerts</h2>
 
-  <!-- CE-A11Y-001 (WCAG 1.1.1): informational icon images lack alt attributes;
-       screen readers cannot convey what the icon represents -->
   <div class="notification-header">
-    <img src="/static/icons/bell.svg" width="24" height="24">
-    <img src="/static/icons/info.svg" width="24" height="24">
+    <img src="/static/icons/bell.svg" width="24" height="24" alt="Notifications">
+    <img src="/static/icons/info.svg" width="24" height="24" alt="Information">
   </div>
 
   <ul id="notifications-list" aria-live="polite">
@@ -23,22 +21,18 @@
   <h2>Notification preferences</h2>
   <form method="post" action="/notifications/preferences">
 
-    <!-- CE-A11Y-001 (WCAG 1.3.1 / 3.3.2): inputs have no associated <label>,
-         aria-label or aria-labelledby — blind and low-vision users cannot
-         identify what each field controls -->
     <div class="field">
-      <input type="email" name="email" placeholder="Email address">
+      <label for="notif-email">Email address</label>
+      <input id="notif-email" type="email" name="email" placeholder="Email address">
     </div>
     <div class="field">
-      <input type="text" name="slack_channel" placeholder="Slack channel">
+      <label for="notif-slack">Slack channel</label>
+      <input id="notif-slack" type="text" name="slack_channel" placeholder="Slack channel">
     </div>
 
-    <!-- CE-A11Y-001 (WCAG 2.1.1 / 4.1.2): interactive <div> with onclick has
-         no role="button", tabIndex or keyboard event handler; inaccessible to
-         keyboard-only users and screen readers -->
-    <div class="toggle-btn" onclick="toggleEmailAlerts()">
+    <button type="button" onclick="toggleEmailAlerts()">
       Enable email alerts
-    </div>
+    </button>
 
     <button type="submit">Save preferences</button>
   </form>

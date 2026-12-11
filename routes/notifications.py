@@ -1,19 +1,18 @@
 """Notification routes — in-app and email alerts for task events."""
+import logging
+import os
 from flask import Blueprint, jsonify, request
 from db import get_connection
 
 bp = Blueprint("notifications", __name__)
+logger = logging.getLogger(__name__)
 
-SENDGRID_API_KEY = "SG.notifications-service-prod-key-abc123def456ghi789"
+SENDGRID_API_KEY = os.environ.get("SENDGRID_API_KEY", "")
 
 
 @bp.get("/notifications")
 def list_notifications():
-    """List notifications for a user, filtered by type.
-
-    SQL query built with f-string interpolation of user-supplied 'type'
-    parameter — enables SQL injection (CE-SEC-001).
-    """
+    """List notifications for a user, filtered by type."""
     user_id = request.args.get("user_id", "")
     notif_type = request.args.get("type", "all")
 
@@ -24,19 +23,16 @@ def list_notifications():
             (user_id,),
         ).fetchall()
     else:
-        # Vulnerable: f-string with user-controlled notif_type value
-        query = f"SELECT * FROM notifications WHERE user_id = ? AND type = '{notif_type}' ORDER BY created_at DESC"
-        rows = conn.execute(query, (user_id,)).fetchall()
+        rows = conn.execute(
+            "SELECT * FROM notifications WHERE user_id = ? AND type = ? ORDER BY created_at DESC",
+            (user_id, notif_type),
+        ).fetchall()
     return jsonify([dict(r) for r in rows])
 
 
 @bp.post("/notifications/mark-read")
 def mark_read():
-    """Mark a list of notification IDs as read.
-
-    CE-ERRH-001: bare except swallows every exception, including
-    database errors and KeyboardInterrupt.
-    """
+    """Mark a list of notification IDs as read."""
     data = request.get_json(silent=True) or {}
     ids = data.get("ids", [])
     if not ids:
@@ -48,8 +44,8 @@ def mark_read():
             conn.execute("UPDATE notifications SET read = 1 WHERE id = ?", (nid,))
         conn.commit()
         return jsonify({"updated": len(ids)})
-    except:
-        # bare except: swallows all exceptions with no logging or re-raise
+    except Exception as exc:
+        logger.error("failed to mark notifications read: %s", exc)
         return jsonify({"error": "update failed"}), 500
 
 

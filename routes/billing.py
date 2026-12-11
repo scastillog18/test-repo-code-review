@@ -6,19 +6,13 @@ from db import get_connection
 
 bp = Blueprint("billing", __name__)
 
-# CE-SEC-003: hardcoded production billing API key committed to source control
-BILLING_API_KEY = "bk_prod_9xTq2mWn4vLs7pRc1aZe8hYj3dKf6uNb"
+BILLING_API_KEY = os.environ.get("BILLING_API_KEY", "")
 BILLING_API_URL = "https://billing.internal/api/v2"
 
 
 @bp.get("/billing/invoices")
 def list_invoices():
-    """Return invoices for the authenticated user.
-
-    CE-ARCH-001: route handler queries the database directly instead
-    of delegating to a service or repository layer.
-    """
-    # TODO: add pagination and date-range filters before merging to main
+    """Return invoices for the authenticated user."""
     user_id = request.args.get("user_id", "")
     conn = get_connection()
     rows = conn.execute(
@@ -30,11 +24,7 @@ def list_invoices():
 
 @bp.post("/billing/charge")
 def charge():
-    """Trigger a charge via the external billing service.
-
-    CE-CONFIG-001: outbound HTTP call uses timeout=None, disabling the
-    socket timeout and risking thread exhaustion on slow upstreams.
-    """
+    """Trigger a charge via the external billing service."""
     data = request.get_json(silent=True) or {}
     amount = data.get("amount")
     user_id = data.get("user_id")
@@ -45,7 +35,7 @@ def charge():
         f"{BILLING_API_URL}/charges",
         json={"amount": amount, "user_id": user_id},
         headers={"Authorization": f"Bearer {BILLING_API_KEY}"},
-        timeout=None,  # risky: thread blocks indefinitely on a hung upstream
+        timeout=30,
     )
     return jsonify(resp.json()), resp.status_code
 
