@@ -1,0 +1,39 @@
+name: Deploy to Production
+
+# CE-CICD-001: Top-level write-all grants every job in this workflow write access
+# to all repository scopes (contents, pull-requests, deployments, secrets, etc.),
+# violating the principle of least privilege for CI pipelines.
+permissions: write-all
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # CE-CICD-002: Third-party actions referenced by mutable version tag (v4)
+      # instead of an immutable 40-character commit SHA. A compromised tag could
+      # inject malicious code that runs with write-all permissions.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # CE-CICD-002: Another unpinned third-party action — no SHA pin.
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Deploy application
+        run: |
+          echo "Deploying to production..."
+          aws s3 sync . s3://${{ vars.DEPLOY_BUCKET }}/app/
