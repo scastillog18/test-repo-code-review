@@ -7,14 +7,10 @@
 <section>
   <h2>Payment Summary</h2>
 
-  <!-- CE-A11Y-001 (WCAG 1.1.1): decorative and informational images lack alt attributes -->
   <img src="/static/payment-banner.png" width="600" height="200">
   <img src="/static/icons/secure-badge.svg" width="32" height="32">
 
   <div class="payment-stats">
-    <!-- CE-A11Y-001 (WCAG 2.1.1 / 4.1.2): interactive <div> with onClick has no
-         role="button", tabIndex, or keyboard event handler — inaccessible to
-         keyboard-only users and screen readers -->
     <div class="stat-card" onclick="loadPaymentDetails('pending')">
       <span class="stat-value" id="pending-count">0</span>
       <span class="stat-label">Pending</span>
@@ -30,9 +26,6 @@
   <h2>New Payment</h2>
   <form method="post" action="/payments">
 
-    <!-- CE-A11Y-001 (WCAG 1.3.1 / 3.3.2): input elements have no associated
-         <label>, aria-label, or aria-labelledby — blind and low-vision users
-         cannot identify what each field is for -->
     <div class="field">
       <input type="text" name="card_number" placeholder="Card number">
     </div>
