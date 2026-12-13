@@ -1,0 +1,17 @@
+name: PR Checks
+
+on:
+  pull_request:
+
+# CE-CICD-001: write-all at workflow level — overly broad permissions
+permissions: write-all
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      # CE-CICD-002: mutable tag instead of commit SHA
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+      - run: pip install -r requirements.txt
+      - run: pytest -q
